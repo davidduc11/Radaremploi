@@ -1,0 +1,9 @@
+{
+  "name": "RadarEmploi",
+  "short_name": "RadarEmploi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Radar d'offres d'emploi multi-sources avec dédoublonnage intelligent."
+}
