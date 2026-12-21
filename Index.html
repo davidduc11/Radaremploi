@@ -1,0 +1,19 @@
+​<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RadarEmploi</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0f172a" />
+</head>
+<body style="font-family: system-ui, sans-serif; background:#0f172a; color:#f8fafc; padding:24px;">
+<h1>RadarEmploi</h1>
+<p>Base en ligne active. Prochaine étape : brancher les filtres et les offres.</p>
+<script>
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register("./service-worker.js");
+}
+</script>
+</body>
+</html>
