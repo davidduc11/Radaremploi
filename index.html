@@ -8,125 +8,222 @@
   <style>
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #f8fafc;
     }
     .container {
-      max-width: 600px;
+      max-width: 720px;
       margin: 0 auto;
     }
     h1 {
-      font-size: 1.8rem;
-      margin-bottom: 6px;
+      font-size: 1.7rem;
+      margin: 0 0 4px 0;
     }
-    p {
+    .sub {
       color: #94a3b8;
-      margin-top: 0;
-      margin-bottom: 24px;
+      margin: 0 0 18px 0;
+      font-size: 0.95rem;
     }
     .card {
       background: #1e293b;
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
       border: 1px solid #334155;
     }
     .card h2 {
-      font-size: 1.1rem;
-      margin: 0 0 12px 0;
+      font-size: 1rem;
+      margin: 0 0 10px 0;
       color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     label {
       display: block;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #cbd5e1;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     input, select {
       width: 100%;
       box-sizing: border-box;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.98rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
     }
     .btn {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      margin-bottom: 10px;
+      padding: 11px 10px;
       border-radius: 8px;
       border: none;
       background: #2563eb;
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      cursor: pointer;
       text-align: center;
       text-decoration: none;
-      cursor: pointer;
+      display: block;
     }
-    .btn-alt {
+    .btn-portail {
       background: #334155;
       color: #f8fafc;
     }
+    .btn-interim {
+      background: #0f766e;
+      color: #f0fdfa;
+    }
+    .btn-transport {
+      background: #7c2d12;
+      color: #ffedd5;
+    }
+    .btn-copy {
+      background: #475569;
+      margin-top: 4px;
+    }
     .btn:active {
-      opacity: 0.85;
+      opacity: 0.82;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: #34d399;
+      min-height: 1.2em;
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>RadarEmploi</h1>
-    <p>Recherche rapide PL / SPL — sans mot de passe ni clé API.</p>
+    <p class="sub">Ratissage multi-sources PL / SPL — lance un moteur à la fois.</p>
 
     <div class="card">
-      <h2>Paramètres de recherche</h2>
+      <h2>Paramètres communs</h2>
       <label for="motcle">Métier / mot-clé</label>
-      <input id="motcle" type="text" value="chauffeur SPL" placeholder="ex: chauffeur PL, grand routier">
+      <input id="motcle" type="text" value="chauffeur SPL" placeholder="ex: chauffeur PL, grand routier, frigo">
 
       <label for="dept">Département</label>
       <select id="dept">
-        <option value="11" selected>11 - Aude (Carcassonne, Narbonne...)</option>
+        <option value="11" selected>11 - Aude</option>
         <option value="34">34 - Hérault</option>
         <option value="66">66 - Pyrénées-Orientales</option>
         <option value="31">31 - Haute-Garonne</option>
         <option value="81">81 - Tarn</option>
+        <option value="09">09 - Ariège</option>
+        <option value="13">13 - Bouches-du-Rhône</option>
+        <option value="69">69 - Rhône</option>
         <option value="">Toute la France</option>
       </select>
 
-      <button class="btn" onclick="ouvrirFranceTravail()">Chercher sur France Travail</button>
-      <button class="btn btn-alt" onclick="ouvrirIndeed()">Chercher sur Indeed</button>
+      <button class="btn btn-copy" type="button" onclick="copierRequete()">Copier « mot-clé + département »</button>
+      <div id="status" class="status"></div>
     </div>
 
     <div class="card">
-      <h2>Accès directs</h2>
-      <a class="btn btn-alt" href="https://candidat.francetravail.fr/offres/recherche?motsCles=chauffeur+SPL&lieux=11D&tri=1" target="_blank">Offres SPL récentes (Aude)</a>
-      <a class="btn btn-alt" href="https://candidat.francetravail.fr/offres/recherche?motsCles=chauffeur+PL&lieux=11D&tri=1" target="_blank">Offres PL récentes (Aude)</a>
+      <h2>Moteurs & portails emploi</h2>
+      <div class="grid" id="portails"></div>
+    </div>
+
+    <div class="card">
+      <h2>Spécialisés transport / logistique</h2>
+      <div class="grid" id="transport"></div>
+    </div>
+
+    <div class="card">
+      <h2>Intérim national</h2>
+      <div class="grid" id="interim"></div>
     </div>
   </div>
 
   <script>
-    function ouvrirFranceTravail() {
-      const mot = encodeURIComponent(document.getElementById('motcle').value.trim());
-      const dept = document.getElementById('dept').value;
-      const lieu = dept ? '&lieux=' + dept + 'D' : '';
-      const url = 'https://candidat.francetravail.fr/offres/recherche?motsCles=' + mot + lieu + '&tri=1';
-      window.open(url, '_blank');
+    const PORTAILS = [
+      { nom: "France Travail", cls: "btn", url: (m, d) => `https://candidat.francetravail.fr/offres/recherche?motsCles=${enc(m)}${d ? `&lieux=${d}D` : ""}&tri=1` },
+      { nom: "Indeed", cls: "btn-portail", url: (m, d) => `https://fr.indeed.com/jobs?q=${enc(m)}${d ? `&l=${enc(d)}` : ""}&sort=date` },
+      { nom: "HelloWork", cls: "btn-portail", url: (m, d) => `https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${enc(m)}${d ? `&l=${enc(d)}` : ""}` },
+      { nom: "Meteojob", cls: "btn-portail", url: (m, d) => `https://www.meteojob.com/emplois?what=${enc(m)}${d ? `&where=${enc(d)}` : ""}` },
+      { nom: "Leboncoin", cls: "btn-portail", url: (m, d) => `https://www.leboncoin.fr/recherche?category=33&text=${enc(m)}${d ? `&locations=departement_${enc(d)}` : ""}` },
+      { nom: "Monster", cls: "btn-portail", url: (m, d) => `https://www.monster.fr/emploi/recherche/?q=${enc(m)}${d ? `&where=${enc(d)}` : ""}` },
+      { nom: "Jooble", cls: "btn-portail", url: (m, d) => `https://fr.jooble.org/emploi-${enc(m.replace(/\s+/g, "-"))}${d ? `/${enc(d)}` : ""}` },
+      { nom: "Jobijoba", cls: "btn-portail", url: (m, d) => `https://www.jobijoba.com/fr/emploi?what=${enc(m)}${d ? `&where=${enc(d)}` : ""}` },
+      { nom: "Glassdoor", cls: "btn-portail", url: (m, d) => `https://www.glassdoor.fr/Emploi/emplois.htm?sc.keyword=${enc(m)}${d ? `&locT=S&locId=${enc(d)}` : ""}` },
+      { nom: "WTTJ", cls: "btn-portail", url: (m) => `https://www.welcometothejungle.com/fr/jobs?query=${enc(m)}` },
+      { nom: "APEC", cls: "btn-portail", url: (m) => `https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=${enc(m)}` }
+    ];
+
+    const TRANSPORT = [
+      { nom: "Transport Emploi", cls: "btn-transport", url: () => "https://www.transport-emploi.com/" },
+      { nom: "Les Routiers / Offres", cls: "btn-transport", url: () => "https://www.lesroutiers.com/" },
+      { nom: "TLF Emploi", cls: "btn-transport", url: () => "https://www.e-tlf.com/" },
+      { nom: "AFTRAL Emploi", cls: "btn-transport", url: () => "https://www.aftral.com/" }
+    ];
+
+    const INTERIM = [
+      { nom: "Randstad", url: (m, d) => `https://www.randstad.fr/offres-emploi/?q=${enc(m)}${d ? `&l=${enc(d)}` : ""}` },
+      { nom: "Adecco", url: (m, d) => `https://www.adecco.fr/offres-emploi/?q=${enc(m)}${d ? `&l=${enc(d)}` : ""}` },
+      { nom: "Manpower", url: (m, d) => `https://www.manpower.fr/offres-emploi?q=${enc(m)}${d ? `&l=${enc(d)}` : ""}` },
+      { nom: "Proman", url: (m, d) => `https://www.proman-emploi.fr/offres-emploi/?q=${enc(m)}${d ? `&l=${enc(d)}` : ""}` },
+      { nom: "Synergie", url: () => "https://www.synergie.fr/offres-emploi/" },
+      { nom: "Crit", url: () => "https://www.crit-job.com/offres-emploi" },
+      { nom: "Temporis", url: () => "https://www.temporis.fr/offres-emploi" },
+      { nom: "Start People", url: () => "https://www.startpeople.fr/offres-emploi" },
+      { nom: "Ergalis", url: () => "https://www.ergalis.fr/offres-emploi" },
+      { nom: "Samsic Emploi", url: () => "https://www.samsic-emploi.fr/offres-emploi" },
+      { nom: "Actual", url: () => "https://www.groupeactual.eu/offres-emploi/" },
+      { nom: "Groupe LIP", url: () => "https://www.lipinterim.fr/offres-emploi" },
+      { nom: "Kelly", url: () => "https://www.kellyservices.fr/offres-emploi" },
+      { nom: "Supplay", url: () => "https://www.supplay.fr/offres-emploi" },
+      { nom: "Morgan Services", url: () => "https://www.morgan-services.fr/offres-emploi" }
+    ];
+
+    function enc(v) { return encodeURIComponent(v); }
+
+    function lire() {
+      return {
+        m: document.getElementById("motcle").value.trim(),
+        d: document.getElementById("dept").value
+      };
     }
 
-    function ouvrirIndeed() {
-      const mot = encodeURIComponent(document.getElementById('motcle').value.trim());
-      const dept = document.getElementById('dept').value;
-      const lieu = dept ? '&l=' + dept : '';
-      const url = 'https://fr.indeed.com/jobs?q=' + mot + lieu + '&sort=date';
-      window.open(url, '_blank');
+    function rendre(liste, targetId, defaultCls) {
+      const box = document.getElementById(targetId);
+      liste.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn ${item.cls || defaultCls || ""}`.trim();
+        btn.textContent = item.nom;
+        btn.onclick = () => {
+          const { m, d } = lire();
+          window.open(item.url(m, d), "_blank", "noopener");
+        };
+        box.appendChild(btn);
+      });
     }
+
+    async function copierRequete() {
+      const { m, d } = lire();
+      const texte = d ? `${m} ${d}` : m;
+      const status = document.getElementById("status");
+      try {
+        await navigator.clipboard.writeText(texte);
+        status.textContent = `Copié : "${texte}"`;
+      } catch {
+        status.textContent = `À copier : "${texte}"`;
+      }
+    }
+
+    rendre(PORTAILS, "portails");
+    rendre(TRANSPORT, "transport");
+    rendre(INTERIM, "interim", "btn-interim");
   </script>
 </body>
 </html>
